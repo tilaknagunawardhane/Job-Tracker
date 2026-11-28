@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.vercel/
+.claude/
+.env*
+# old one-off static export
+entry-roles.html
