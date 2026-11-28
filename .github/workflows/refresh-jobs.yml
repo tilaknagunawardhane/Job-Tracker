@@ -36,11 +36,23 @@ jobs:
           if [ "$count" -lt 30 ]; then echo "Too few roles, not publishing"; exit 1; fi
 
       - name: Commit updated data
+        id: commit
         run: |
           git config user.name "job-radar-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public site/jobs.json data
-          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          if git diff --cached --quiet; then echo "No changes"; echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           git commit -m "Refresh jobs $(date -u +'%Y-%m-%d %H:%M UTC')"
           git pull --rebase origin main
           git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # Vercel's free plan doesn't auto-deploy bot commits on private repos, so ask Vercel
+      # to deploy through a Deploy Hook. Add the hook URL as repo secret VERCEL_DEPLOY_HOOK.
+      - name: Trigger Vercel deploy
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "VERCEL_DEPLOY_HOOK secret not set; skipping"; exit 0; fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Vercel deploy triggered"
