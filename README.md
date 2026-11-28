@@ -25,6 +25,7 @@ GitHub Actions (every 6 h)  ->  python job_radar.py  ->  commits public/jobs.jso
 | itpro.lk | Many small Sri Lankan companies; detail pages read for experience, tech stack and salary |
 | TopJobs + XpressJobs | via a daily public tracker repo |
 | Greenhouse / Lever / Ashby / SmartRecruiters | Company job boards (IFS, WSO2, Canonical, GitLab and more). Edit the lists in `job_radar.py` |
+| web3.career | Web3/crypto companies: all Sri Lanka listings, plus remote entry-level and DevOps entry-level listings (salaries marked "estimate" are web3.career's estimates) |
 | Himalayas, Remotive, Remote OK, Jobicy | Remote jobs, kept only when junior-level and open to Sri Lanka / worldwide / APAC |
 
 LinkedIn isn't scraped because its terms forbid it. The page has ready-made LinkedIn search links instead.

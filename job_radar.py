@@ -397,6 +397,66 @@ def src_jobicy():
                     salary=fmt_salary(j.get("salaryMin"), j.get("salaryMax"), j.get("salaryCurrency") or "USD", j.get("salaryPeriod") or ""))
 
 
+@safe("web3.career")
+def src_web3career():
+    # robots.txt allows these listing and job pages. Sri Lanka pages keep all non-senior roles;
+    # entry-level pages keep only roles that are remote or in Sri Lanka.
+    row_re = re.compile(r'<tr data-jobid=(\d+)[^>]*class="job-row-grid table_row">(.*?)</tr>', re.S)
+    lists = [("web3-jobs-sri-lanka", 5, ""), ("entry-level+remote-jobs", 3, "entry"), ("devops+entry-level-jobs", 2, "entry")]
+    found = {}
+    for path, pages, hint in lists:
+        for p in range(1, pages + 1):
+            s = fetch(f"https://web3.career/{path}" + (f"?page={p}" if p > 1 else ""))
+            if not s:
+                break
+            n0 = len(found)
+            for jid, row in row_re.findall(s):
+                if jid in found:
+                    continue
+                href = re.search(r'href="(/[^"]+/' + jid + r')"', row)
+                title = re.search(r"<h2[^>]*>\s*(.*?)\s*</h2>", row, re.S)
+                comp = re.search(r"<h3[^>]*>\s*(.*?)\s*</h3>", row, re.S)
+                locs = [html.unescape(x).strip() for x in re.findall(r'href="/web3-jobs-[^"]*">([^<]+)</a>', row)]
+                remote = bool(re.search(r">\s*Remote\s*<", row)) or "Remote" in locs
+                when = re.search(r'datetime="([0-9-]{10})', row)
+                sal = re.search(r'class="ps-0 mb-0 text-salary"[^>]*>\s*([^<]+?)\s*<(span class=estimated_star)?', row)
+                if not (href and title):
+                    continue
+                found[jid] = dict(url="https://web3.career" + href.group(1), title=text_of(title.group(1)), company=text_of(comp.group(1)) if comp else "",
+                                  location=", ".join(dict.fromkeys(locs)) or ("Remote" if remote else ""), remote=remote,
+                                  posted=when.group(1) if when else "", hint=hint,
+                                  salary=(sal.group(1).strip() + (" (est.)" if sal.group(2) else "")) if sal and "$" in sal.group(1) else "")
+            if len(found) == n0:
+                break
+
+    keep = {k: v for k, v in found.items() if SL_LOC.search(v["location"]) or v["remote"]}
+
+    def detail(k):
+        s = fetch(keep[k]["url"]) or ""
+        desc = ""
+        for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S):
+            try:
+                d = json.loads(block)
+            except ValueError:
+                continue
+            if isinstance(d, dict) and d.get("@type") == "JobPosting":
+                desc = text_of(html.unescape(d.get("description", "")))
+                break
+        return k, desc or text_of(s)[:6000]
+
+    with cf.ThreadPoolExecutor(6) as ex:
+        descs = dict(ex.map(detail, list(keep)))
+    for k, v in keep.items():
+        in_sl = bool(SL_LOC.search(v["location"]))
+        sal = ""
+        nums = [_num(x) for x in re.findall(r"\$\s?(\d+(?:\.\d+)?\s?[kK]?)", v["salary"])]
+        if nums and all(nums):
+            sal = fmt_salary(nums[0], nums[1] if len(nums) > 1 else None, "USD", "year") + (" (estimate)" if "(est.)" in v["salary"] else "")
+        add(v["title"], v["company"], v["location"] or "Remote", "remote" if v["remote"] else "", v["posted"], v["url"], "web3.career",
+            descs.get(k, ""), region="Sri Lanka" if in_sl else "Remote abroad", foreign=True, level_hint=v["hint"],
+            require_entry=not in_sl and not v["hint"], salary=sal, check_age=not in_sl)
+
+
 def manual():
     add("Engineering/Tech Graduate Programme (Sept 2027 start)", "LSEG", "Colombo", "", "", "https://www.lseg.com/en/careers/graduate-internship-programmes/graduate-programmes",
         "Company careers page", exp="Fresh grads OK (2026/27 grads)", tech="Cloud, DevOps, QA, Data rotations")
@@ -432,7 +492,7 @@ def build_public(out):
 
 
 def main():
-    sources = [src_vacancyfinder, src_tracker, src_itpro, src_boards, src_himalayas, src_remotive, src_remoteok, src_jobicy]
+    sources = [src_vacancyfinder, src_tracker, src_itpro, src_boards, src_himalayas, src_remotive, src_remoteok, src_jobicy, src_web3career]
     with cf.ThreadPoolExecutor(len(sources)) as ex:
         list(ex.map(lambda f: f(), sources))
     manual()
