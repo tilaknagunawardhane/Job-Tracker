@@ -61,11 +61,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .mono{font-family:var(--f-mono);font-size:.78rem;font-variant-numeric:tabular-nums}
 .act{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:118px}
 .apply{display:block;text-align:center;font-weight:600;font-size:.82rem;text-decoration:none;background:var(--accent);color:var(--bg);border-radius:7px;padding:6px 10px}
-.st{display:flex;gap:4px}
-.st button{flex:1;font:inherit;font-size:.72rem;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:4px 0;cursor:pointer}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.st button{font:inherit;font-size:.72rem;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:4px 0;cursor:pointer}
 .st button[aria-pressed=true].sv{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
 .st button[aria-pressed=true].ap{background:var(--done-soft);color:var(--done);border-color:var(--done)}
+.st button[aria-pressed=true].vw{background:var(--dev-soft);color:var(--dev);border-color:var(--dev)}
 .st button[aria-pressed=true].no{background:var(--line);color:var(--fg)}
+.pill.seen{background:var(--dev-soft);color:var(--dev)}
+.job.viewed .role h3{color:var(--muted)}
 .src{font-size:.7rem;color:var(--muted);text-align:center}
 .empty{padding:40px 0;text-align:center;color:var(--muted)}
 .fresh{font-size:.85rem;color:var(--fg)!important;margin-top:.6rem!important}
@@ -114,7 +117,7 @@ footer h2{font-family:var(--f-display);font-size:1rem;color:var(--fg);margin:0 0
   <footer>
     <h2>How to read this list</h2>
     <p><b>Experience</b> comes from the posting text. "Not stated" means the listing didn't give a number, so apply anyway. Roles asking 5+ years are left out. <b>SE (check level)</b> means the title has no level word. Many of these are open to people with 0–2 years. <b>New</b> marks roles first found in the last 3 days or since your last visit. <b>Remote abroad</b> roles come from foreign companies whose postings allow Sri Lanka or worldwide applicants.</p>
-    <p>Your Saved, Applied and Not interested marks are stored only in this browser and stay across refreshes.</p>
+    <p>A job is marked <b>Viewed</b> when you open its posting; click Viewed to add or remove it yourself. The Viewed filter lists jobs you opened but haven't marked Applied. Your Viewed, Saved, Applied and Not interested marks are stored only in this browser and stay across refreshes.</p>
     <details><summary>Last run, per source</summary><div class="health" id="health"></div></details>
   </footer>
 </div>
@@ -123,12 +126,13 @@ footer h2{font-family:var(--f-display);font-size:1rem;color:var(--fg);margin:0 0
 let DATA=[];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let marks=store.get("jobmarks","{}");
+let viewed=store.get("jobviewed","{}");
 const prevVisit=store.get("lastVisit",'""');
 const F={
   track:[["all","All"],["Software Eng","Software"],["DevOps / Cloud","DevOps / Cloud"],["Infra / IT support","Infra / support"]],
   level:[["all","All"],["Associate / Junior","Associate / Junior"],["Intern / Trainee","Intern / Trainee"],["SE (check level)","SE (check level)"]],
   where:[["all","All"],["new","New"],["Sri Lanka","Sri Lanka"],["Remote abroad","Remote abroad"],["remote","Any remote"],["salary","Shows salary"],["company","Company site only"]],
-  status:[["all","All"],["saved","Saved"],["applied","Applied"],["hide","Hide not interested"]]
+  status:[["all","All"],["saved","Saved"],["viewed","Viewed"],["applied","Applied"],["hide","Hide not interested"]]
 };
 const state={track:"all",level:"all",where:"all",status:"hide",q:""};
 const daysAgo=d=>{const t=new Date(d+"T00:00:00");return isNaN(t)?999:(Date.now()-t)/864e5};
@@ -158,6 +162,7 @@ function render(){
     const m=marks[r.id];
     if(state.status==="saved"&&m!=="saved")return false;
     if(state.status==="applied"&&m!=="applied")return false;
+    if(state.status==="viewed"&&(!viewed[r.id]||m==="applied"||m==="no"))return false;
     if(state.status==="hide"&&m==="no")return false;
     if(q&&!(r.title+" "+r.company+" "+r.tech+" "+r.location+" "+(r.salary||"")).toLowerCase().includes(q))return false;
     return true});
@@ -167,22 +172,31 @@ function render(){
   L.innerHTML=rows.map(r=>{
     if(!/^https:\/\//.test(r.url))r.url="#";
     const m=marks[r.id]||"";
+    const v=!!viewed[r.id];
     const tcls=r.track==="Software Eng"?"":r.track.startsWith("DevOps")?"dev":"infra";
     const exp=r.exp==="Not stated"?`<span class="exp-none">Not stated</span>`:esc(r.exp);
-    return `<article class="job ${m==="applied"?"applied":""} ${m==="no"?"dismissed":""}" data-id="${esc(r.id)}">
+    return `<article class="job ${m==="applied"?"applied":""} ${m==="no"?"dismissed":""} ${v&&m!=="applied"?"viewed":""}" data-id="${esc(r.id)}">
       <div class="role"><h3><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a></h3>
         <div class="co">${esc(r.company)}</div>
-        <div class="pills">${isNew(r)?'<span class="pill new">New</span>':""}<span class="pill ${tcls}">${esc(r.track)}</span><span class="pill lvl">${esc(r.level)}</span>${r.mode==="Remote"?'<span class="pill remote">Remote</span>':r.mode==="Hybrid"?'<span class="pill lvl">Hybrid</span>':""}${r.foreign?'<span class="pill remote">Foreign co.</span>':""}</div></div>
+        <div class="pills">${isNew(r)?'<span class="pill new">New</span>':""}${v&&m!=="applied"?'<span class="pill seen">Viewed</span>':""}<span class="pill ${tcls}">${esc(r.track)}</span><span class="pill lvl">${esc(r.level)}</span>${r.mode==="Remote"?'<span class="pill remote">Remote</span>':r.mode==="Hybrid"?'<span class="pill lvl">Hybrid</span>':""}${r.foreign?'<span class="pill remote">Foreign co.</span>':""}</div></div>
       <dl class="facts"><dt>Experience</dt><dd>${exp}</dd>
         ${r.salary?`<dt>Salary</dt><dd class="sal">${esc(r.salary)}</dd>`:""}
         ${r.tech?`<dt>Stack</dt><dd>${esc(r.tech)}</dd>`:""}
         <dt>Location</dt><dd>${esc(r.location)}</dd>
         <dt>Posted</dt><dd class="mono">${fmt(r.posted)}${r.note?` · ${esc(r.note)}`:""}</dd></dl>
       <div class="act"><a class="apply" href="${esc(r.url)}" target="_blank" rel="noopener">Open posting</a>
-        <div class="st"><button type="button" class="sv" data-m="saved" aria-pressed="${m==="saved"}" title="Save">Save</button><button type="button" class="ap" data-m="applied" aria-pressed="${m==="applied"}" title="Mark applied">Applied</button><button type="button" class="no" data-m="no" aria-pressed="${m==="no"}" title="Not interested">✕</button></div>
+        <div class="st"><button type="button" class="sv" data-m="saved" aria-pressed="${m==="saved"}" title="Save">Save</button><button type="button" class="vw" data-v aria-pressed="${v}" title="Opened the posting but not applied">Viewed</button><button type="button" class="ap" data-m="applied" aria-pressed="${m==="applied"}" title="Mark applied">Applied</button><button type="button" class="no" data-m="no" aria-pressed="${m==="no"}" title="Not interested">✕</button></div>
         <div class="src">via ${esc(r.source)}</div></div></article>`}).join("");
 }
-document.getElementById("list").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;const id=b.closest(".job").dataset.id;marks[id]=marks[id]===b.dataset.m?undefined:b.dataset.m;if(!marks[id])delete marks[id];store.set("jobmarks",marks);render()});
+const list=document.getElementById("list");
+list.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const id=b.closest(".job").dataset.id;
+  if(b.hasAttribute("data-v")){if(viewed[id])delete viewed[id];else viewed[id]=1;store.set("jobviewed",viewed)}
+  else{marks[id]=marks[id]===b.dataset.m?undefined:b.dataset.m;if(!marks[id])delete marks[id];store.set("jobmarks",marks)}
+  render()});
+// Opening a posting (left or middle click) marks it Viewed. Render after the click so the link still opens.
+function markOpened(e){const a=e.target.closest("a");if(!a||e.button>1||a.getAttribute("href")==="#")return;const id=a.closest(".job").dataset.id;if(viewed[id])return;viewed[id]=1;store.set("jobviewed",viewed);setTimeout(render,0)}
+list.addEventListener("click",markOpened);
+list.addEventListener("auxclick",markOpened);
 sync();
 fetch("jobs.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   DATA=(d.jobs||[]).map(o=>Object.assign({},o,{id:String(o.id||(o.company+"|"+o.title)).toLowerCase()}));
