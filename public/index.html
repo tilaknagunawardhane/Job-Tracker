@@ -41,6 +41,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .chip{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:4px 10px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 .count{font-size:.8rem;color:var(--muted)}
+.range{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.8rem;color:var(--muted)}
+.range input{font:inherit;padding:3px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--fg)}
+.range input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .job{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) auto;gap:6px 18px;align-items:start}
 .job.applied{border-color:var(--done)}
@@ -85,7 +88,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .health{font-family:var(--f-mono);font-size:.72rem;white-space:pre-wrap;color:var(--muted)}
 footer{margin-top:28px;color:var(--muted);font-size:.8rem;max-width:80ch}
 footer h2{font-family:var(--f-display);font-size:1rem;color:var(--fg);margin:0 0 6px}
-@media (max-width:760px){.job{grid-template-columns:minmax(0,1fr)}.act{flex-direction:row;flex-wrap:wrap;min-width:0}.apply{flex:1}.st{flex:1.4}.src{width:100%;text-align:left}}
+@media (max-width:760px){.bar{position:static}.job{grid-template-columns:minmax(0,1fr)}.act{flex-direction:row;flex-wrap:wrap;min-width:0}.apply{flex:1}.st{flex:1.4}.src{width:100%;text-align:left}}
 @media (prefers-reduced-motion:no-preference){.job{transition:opacity .15s}}
 </style>
 
@@ -110,6 +113,12 @@ footer h2{font-family:var(--f-display);font-size:1rem;color:var(--fg);margin:0 0
       <div class="grp" data-key="level"><span>Level</span></div>
       <div class="grp" data-key="where"><span>Work</span></div>
       <div class="grp" data-key="status"><span>My list</span></div>
+      <div class="grp" data-key="date"><span>Posted</span></div>
+      <div class="range" id="range" hidden>
+        <label>From <input type="date" id="from"></label>
+        <label>To <input type="date" id="to"></label>
+        <button type="button" class="chip" id="clearDates">Clear dates</button>
+      </div>
       <span class="count" id="count"></span>
     </div>
   </div>
@@ -118,7 +127,7 @@ footer h2{font-family:var(--f-display);font-size:1rem;color:var(--fg);margin:0 0
 
   <footer>
     <h2>How to read this list</h2>
-    <p><b>Experience</b> comes from the posting text. "Not stated" means the listing didn't give a number, so apply anyway. Roles asking 5+ years are left out. <b>SE (check level)</b> means the title has no level word. Many of these are open to people with 0–2 years. <b>New</b> marks roles first found in the last 3 days or since your last visit. <b>Remote abroad</b> roles come from foreign companies whose postings allow Sri Lanka or worldwide applicants.</p>
+    <p><b>Experience</b> comes from the posting text. "Not stated" means the listing didn't give a number, so apply anyway. Roles asking 5+ years are left out. <b>SE (check level)</b> means the title has no level word. Many of these are open to people with 0–2 years. <b>New</b> marks roles first found in the last 3 days or since your last visit. <b>Remote abroad</b> roles come from foreign companies whose postings allow Sri Lanka or worldwide applicants. The <b>Posted</b> filter uses the date each source gives and lists the newest first; roles without a date show only under Any time.</p>
     <p>A job is marked <b>Viewed</b> when you open its posting; click Viewed to add or remove it yourself. The Viewed filter lists jobs you opened but haven't marked Applied. Your Viewed, Saved, Applied and Not interested marks are stored only in this browser and stay across refreshes.</p>
     <details><summary>Last run, per source</summary><div class="health" id="health"></div></details>
   </footer>
@@ -134,15 +143,27 @@ const F={
   track:[["all","All"],["Software Eng","Software"],["DevOps / Cloud","DevOps / Cloud"],["Infra / IT support","Infra / support"]],
   level:[["all","All"],["Associate / Junior","Associate / Junior"],["Intern / Trainee","Intern / Trainee"],["SE (check level)","SE (check level)"]],
   where:[["all","All"],["new","New"],["Sri Lanka","Sri Lanka"],["Remote abroad","Remote abroad"],["remote","Any remote"],["salary","Shows salary"],["company","Company site only"]],
-  status:[["all","All"],["saved","Saved"],["viewed","Viewed"],["applied","Applied"],["hide","Hide not interested"]]
+  status:[["all","All"],["saved","Saved"],["viewed","Viewed"],["applied","Applied"],["hide","Hide not interested"]],
+  date:[["all","Any time"],["0","Today"],["2","Last 3 days"],["6","Last 7 days"],["29","Last 30 days"],["custom","Pick dates"]]
 };
-const state={track:"all",level:"all",where:"all",status:"hide",q:""};
+const state={track:"all",level:"all",where:"all",status:"hide",date:"all",from:"",to:"",q:""};
+// Whole calendar days between a YYYY-MM-DD date and today; null when the posting has no date.
+const age=d=>{const t=new Date(d+"T00:00:00");if(isNaN(t))return null;const n=new Date();n.setHours(0,0,0,0);return Math.round((n-t)/864e5)};
+function dateOk(r){
+  if(state.date==="all")return true;
+  if(state.date==="custom"){if(!state.from&&!state.to)return true;return !!r.posted&&(!state.from||r.posted>=state.from)&&(!state.to||r.posted<=state.to)}
+  const a=age(r.posted);return a!==null&&a<=Number(state.date);
+}
+const ago=d=>{const a=age(d);return a===null?"":a<=0?"today":a===1?"yesterday":`${a} days ago`};
 const daysAgo=d=>{const t=new Date(d+"T00:00:00");return isNaN(t)?999:(Date.now()-t)/864e5};
 const isNew=r=>!!r.firstSeen&&(daysAgo(r.firstSeen)<=3||(prevVisit&&r.firstSeen>prevVisit));
 const LI=[["Associate Software Engineer","Associate Software Engineer","Sri Lanka",""],["Junior DevOps","Junior DevOps Engineer","Sri Lanka",""],["Intern Software Engineer","Software Engineer Intern","Sri Lanka","1"],["DevOps / Cloud, entry","DevOps OR Cloud Engineer","Sri Lanka",""],["Remote junior developer","Junior Software Engineer","Worldwide",""],["Remote junior DevOps","Junior DevOps","Worldwide",""]];
 document.getElementById("lilinks").innerHTML=LI.map(([l,k,loc,intern])=>{const p=new URLSearchParams({keywords:k,location:loc,f_E:intern?"1":"1,2",f_TPR:"r604800",sortBy:"DD"});if(loc==="Worldwide")p.set("f_WT","2");return `<a href="https://www.linkedin.com/jobs/search/?${p}" target="_blank" rel="noopener">${l}</a>`}).join("");
 document.querySelectorAll(".grp").forEach(g=>{const k=g.dataset.key;F[k].forEach(([v,l])=>{const b=document.createElement("button");b.className="chip";b.textContent=l;b.dataset.v=v;b.type="button";b.addEventListener("click",()=>{state[k]=v;sync();render()});g.appendChild(b)})});
-function sync(){document.querySelectorAll(".grp").forEach(g=>g.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(state[g.dataset.key]===b.dataset.v))))}
+function sync(){document.querySelectorAll(".grp").forEach(g=>g.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(state[g.dataset.key]===b.dataset.v))));document.getElementById("range").hidden=state.date!=="custom"}
+const from=document.getElementById("from"),to=document.getElementById("to");
+[from,to].forEach(i=>i.addEventListener("change",()=>{state.from=from.value;state.to=to.value;from.max=to.value;to.min=from.value;render()}));
+document.getElementById("clearDates").addEventListener("click",()=>{from.value=to.value=from.max=to.min=state.from=state.to="";render()});
 document.getElementById("q").addEventListener("input",e=>{state.q=e.target.value.trim().toLowerCase();render()});
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=d=>{const t=new Date(d+"T00:00:00");return isNaN(t)?d:t.toLocaleDateString("en-GB",{day:"numeric",month:"short"})};
@@ -166,8 +187,10 @@ function render(){
     if(state.status==="applied"&&m!=="applied")return false;
     if(state.status==="viewed"&&(!viewed[r.id]||m==="applied"||m==="no"))return false;
     if(state.status==="hide"&&m==="no")return false;
+    if(!dateOk(r))return false;
     if(q&&!(r.title+" "+r.company+" "+r.tech+" "+r.location+" "+(r.salary||"")).toLowerCase().includes(q))return false;
     return true});
+  if(state.date!=="all")rows.sort((a,b)=>(b.posted||"").localeCompare(a.posted||""));
   document.getElementById("count").textContent=`${rows.length} shown`;
   const L=document.getElementById("list");
   if(!rows.length){L.innerHTML=`<div class="empty">No roles match these filters. Clear the search or pick "All".</div>`;return}
@@ -185,7 +208,7 @@ function render(){
         ${r.salary?`<dt>Salary</dt><dd class="sal">${esc(r.salary)}</dd>`:""}
         ${r.tech?`<dt>Stack</dt><dd>${esc(r.tech)}</dd>`:""}
         <dt>Location</dt><dd>${esc(r.location)}</dd>
-        <dt>Posted</dt><dd class="mono">${fmt(r.posted)}${r.note?` · ${esc(r.note)}`:""}</dd></dl>
+        <dt>Posted</dt><dd class="mono">${r.posted?`${esc(fmt(r.posted))}${ago(r.posted)?` · ${ago(r.posted)}`:""}`:"Not stated"}${r.note?` · ${esc(r.note)}`:""}</dd></dl>
       <div class="act"><a class="apply" href="${esc(r.url)}" target="_blank" rel="noopener">Open posting</a>
         <div class="st"><button type="button" class="sv" data-m="saved" aria-pressed="${m==="saved"}" title="Save">Save</button><button type="button" class="vw" data-v aria-pressed="${v}" title="Opened the posting but not applied">Viewed</button><button type="button" class="ap" data-m="applied" aria-pressed="${m==="applied"}" title="Mark applied">Applied</button><button type="button" class="no" data-m="no" aria-pressed="${m==="no"}" title="Not interested">✕</button></div>
         <div class="src">via ${esc(r.source)}</div></div></article>`}).join("");
