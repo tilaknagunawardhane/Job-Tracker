@@ -40,6 +40,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .chip{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:4px 10px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 .count{font-size:.8rem;color:var(--muted)}
+.toggle{display:flex;gap:6px;align-items:center;font-size:.8rem;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 10px}
+.toggle input{margin:0;accent-color:var(--accent);cursor:pointer}
+.toggle input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .range{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.8rem;color:var(--muted)}
 .range input{font:inherit;padding:3px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--fg)}
 .range input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -117,6 +120,7 @@ footer h2{font-family:var(--f-display);font-size:1rem;color:var(--fg);margin:0 0
         <label>To <input type="date" id="to"></label>
         <button type="button" class="chip" id="clearDates">Clear dates</button>
       </div>
+      <label class="toggle" id="hideViewedBox"><input type="checkbox" id="hideViewed"> Hide viewed jobs</label>
       <span class="count" id="count"></span>
     </div>
   </div>
@@ -126,7 +130,7 @@ footer h2{font-family:var(--f-display);font-size:1rem;color:var(--fg);margin:0 0
   <footer>
     <h2>How to read this list</h2>
     <p><b>Experience</b> comes from the posting text. "Not stated" means the listing didn't give a number, so apply anyway. Roles asking 5+ years are left out. <b>SE (check level)</b> means the title has no level word. Many of these are open to people with 0–2 years. <b>New</b> marks roles first found in the last 3 days or since your last visit. <b>Remote abroad</b> roles come from foreign companies whose postings allow Sri Lanka or worldwide applicants. The <b>Posted</b> filter uses the date each source gives and lists the newest first; roles without a date show only under Any time.</p>
-    <p>A job is marked <b>Viewed</b> when you open its posting; click Viewed to add or remove it yourself. The Viewed filter lists jobs you opened but haven't marked Applied. Your Viewed, Saved, Applied and Not interested marks are stored only in this browser and stay across refreshes.</p>
+    <p>A job is marked <b>Viewed</b> when you open its posting; click Viewed to add or remove it yourself. The Viewed filter lists jobs you opened but haven't marked Applied. <b>Hide viewed jobs</b> removes viewed ones from the main list; a job you just opened stays until you change a filter or reload. Your Viewed, Saved, Applied and Not interested marks are stored only in this browser and stay across refreshes.</p>
     <details><summary>Last run, per source</summary><div class="health" id="health"></div></details>
   </footer>
 </div>
@@ -145,6 +149,9 @@ const F={
   date:[["all","Any time"],["0","Today"],["2","Last 3 days"],["6","Last 7 days"],["29","Last 30 days"],["custom","Pick dates"]]
 };
 const state={track:"all",level:"all",where:"all",status:"hide",date:"all",from:"",to:"",q:""};
+let hideViewed=store.get("hideViewed","false");
+// Jobs opened since the last filter change stay on screen, so you can still mark them Saved or Applied.
+const justOpened=new Set();
 // Whole calendar days between a YYYY-MM-DD date and today; null when the posting has no date.
 const age=d=>{const t=new Date(d+"T00:00:00");if(isNaN(t))return null;const n=new Date();n.setHours(0,0,0,0);return Math.round((n-t)/864e5)};
 function dateOk(r){
@@ -157,8 +164,10 @@ const daysAgo=d=>{const t=new Date(d+"T00:00:00");return isNaN(t)?999:(Date.now(
 const isNew=r=>!!r.firstSeen&&(daysAgo(r.firstSeen)<=3||(prevVisit&&r.firstSeen>prevVisit));
 const LI=[["Associate Software Engineer","Associate Software Engineer","Sri Lanka",""],["Junior DevOps","Junior DevOps Engineer","Sri Lanka",""],["Intern Software Engineer","Software Engineer Intern","Sri Lanka","1"],["DevOps / Cloud, entry","DevOps OR Cloud Engineer","Sri Lanka",""],["Remote junior developer","Junior Software Engineer","Worldwide",""],["Remote junior DevOps","Junior DevOps","Worldwide",""]];
 document.getElementById("lilinks").innerHTML=LI.map(([l,k,loc,intern])=>{const p=new URLSearchParams({keywords:k,location:loc,f_E:intern?"1":"1,2",f_TPR:"r604800",sortBy:"DD"});if(loc==="Worldwide")p.set("f_WT","2");return `<a href="https://www.linkedin.com/jobs/search/?${p}" target="_blank" rel="noopener">${l}</a>`}).join("");
-document.querySelectorAll(".grp").forEach(g=>{const k=g.dataset.key;F[k].forEach(([v,l])=>{const b=document.createElement("button");b.className="chip";b.textContent=l;b.dataset.v=v;b.type="button";b.addEventListener("click",()=>{state[k]=v;sync();render()});g.appendChild(b)})});
-function sync(){document.querySelectorAll(".grp").forEach(g=>g.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(state[g.dataset.key]===b.dataset.v))));document.getElementById("range").hidden=state.date!=="custom"}
+document.querySelectorAll(".grp").forEach(g=>{const k=g.dataset.key;F[k].forEach(([v,l])=>{const b=document.createElement("button");b.className="chip";b.textContent=l;b.dataset.v=v;b.type="button";b.addEventListener("click",()=>{state[k]=v;justOpened.clear();sync();render()});g.appendChild(b)})});
+function sync(){document.querySelectorAll(".grp").forEach(g=>g.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(state[g.dataset.key]===b.dataset.v))));document.getElementById("range").hidden=state.date!=="custom";document.getElementById("hideViewedBox").hidden=state.status!=="all"&&state.status!=="hide"}
+const hv=document.getElementById("hideViewed");hv.checked=hideViewed;
+hv.addEventListener("change",()=>{hideViewed=hv.checked;store.set("hideViewed",hideViewed);justOpened.clear();render()});
 const from=document.getElementById("from"),to=document.getElementById("to");
 [from,to].forEach(i=>i.addEventListener("change",()=>{state.from=from.value;state.to=to.value;from.max=to.value;to.min=from.value;render()}));
 document.getElementById("clearDates").addEventListener("click",()=>{from.value=to.value=from.max=to.min=state.from=state.to="";render()});
@@ -185,6 +194,7 @@ function render(){
     if(state.status==="applied"&&m!=="applied")return false;
     if(state.status==="viewed"&&(!viewed[r.id]||m==="applied"||m==="no"))return false;
     if(state.status==="hide"&&m==="no")return false;
+    if(hideViewed&&(state.status==="all"||state.status==="hide")&&viewed[r.id]&&!justOpened.has(r.id))return false;
     if(!dateOk(r))return false;
     if(q&&!(r.title+" "+r.company+" "+r.tech+" "+r.location+" "+(r.salary||"")).toLowerCase().includes(q))return false;
     return true});
@@ -213,11 +223,11 @@ function render(){
 }
 const list=document.getElementById("list");
 list.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const id=b.closest(".job").dataset.id;
-  if(b.hasAttribute("data-v")){if(viewed[id])delete viewed[id];else viewed[id]=1;store.set("jobviewed",viewed)}
+  if(b.hasAttribute("data-v")){justOpened.delete(id);if(viewed[id])delete viewed[id];else viewed[id]=1;store.set("jobviewed",viewed)}
   else{marks[id]=marks[id]===b.dataset.m?undefined:b.dataset.m;if(!marks[id])delete marks[id];store.set("jobmarks",marks)}
   render()});
 // Opening a posting (left or middle click) marks it Viewed. Render after the click so the link still opens.
-function markOpened(e){const a=e.target.closest("a");if(!a||e.button>1||a.getAttribute("href")==="#")return;const id=a.closest(".job").dataset.id;if(viewed[id])return;viewed[id]=1;store.set("jobviewed",viewed);setTimeout(render,0)}
+function markOpened(e){const a=e.target.closest("a");if(!a||e.button>1||a.getAttribute("href")==="#")return;const id=a.closest(".job").dataset.id;if(viewed[id])return;viewed[id]=1;justOpened.add(id);store.set("jobviewed",viewed);setTimeout(render,0)}
 list.addEventListener("click",markOpened);
 list.addEventListener("auxclick",markOpened);
 sync();
