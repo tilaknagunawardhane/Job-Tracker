@@ -1,0 +1,1 @@
+# Add company websites here, one per line. They are checked at the next company search.

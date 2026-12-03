@@ -6,15 +6,22 @@ Output:
   site/jobs.json      the list the page loads
   data/seen.json      first-seen dates, so new roles can be flagged
   data/itpro_cache.json  cached itpro.lk detail pages (only new ones are fetched)
+Input: data/companies.json, the company websites to check (built by find_companies.py)
 """
 import concurrent.futures as cf
 import html
 import json
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
+import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
+import urllib.robotparser
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -457,6 +464,263 @@ def src_web3career():
             require_entry=not in_sl and not v["hint"], salary=sal, check_age=not in_sl)
 
 
+# ---------------------------------------------------------------- companies' own careers pages (list built by find_companies.py)
+CRAWL_AGENT = "job-radar-script"
+CAREER_URL = re.compile(r"career|vacanc|join|work-?with|hiring|jobs?\b|opening|position|role|opportunit", re.I)
+NOT_CAREER_URL = re.compile(r"login|signin|solutions?/|services?/|/blog|guidance|//\d+\.\d+\.\d+\.\d+", re.I)
+JOB_NOUN = re.compile(r"\b(engineers?|developers?|programmers?|interns?|internship|trainees?|sre)\b", re.I)
+SW_WORD = re.compile(r"software|developer|devops|\bsre\b|reliability|cloud|platform|full.?stack|back.?end|front.?end|programmer|\bweb\b|mobile|android|\bios\b|flutter|react|"
+                     r"node|\.net|java|python|php|laravel|wordpress|infrastructure|systems? engineer|\bai\b|\bse\b", re.I)
+NOT_SW = re.compile(r"curriculum|business develop|training|property|course|bootcamp|dedicated|^hire |^application for|^meet |^our |^(collaborate|work|lead|mentor|build|partner|support) |interns? program|opportunities|^\d+[+%]", re.I)
+OPEN_SIGN = re.compile(r"\bapply|view (role|details?|job|position)|(more|job|view|see) (details|info)|read more|learn more|full.?time|part.?time|internship|contract\b|hybrid|remote|on.?site|"
+                       r"we.{1,4}re looking|we are (looking|seeking|hiring)|is (looking|seeking|hiring)|opportunity is|responsibilit|requirements|years?.{0,4} experience|send your cv|"
+                       r"colombo|sri lanka|kandy|malabe|jaffna|galle", re.I)
+BADGE = re.compile(r"^(\W|\d|-|months?|paid|unpaid|remote|hybrid|on.?site|full.?time|part.?time|all|our|&|and|or|/|colombo|internships?|interns?|trainees?|engineers?|developers?|programs?|programmes?)*$", re.I)
+CARD_END = re.compile(r"apply|view |learn more|read more|more details|see details", re.I)
+TESTIMONIAL = re.compile(r"^\W*[“\"‘]|\b(I|I've|I’ve|my|me)\b(?!\w)")
+SL_PLACE = re.compile(r"sri lanka|colombo|malabe|kandy|galle|jaffna|nugegoda|dehiwala|rajagiriya|battaramulla|moratuwa|maharagama|kurunegala|negombo|matara|katugastota|pannipitiya|kottawa|wattala", re.I)
+ABROAD = re.compile(r"\bindia\b|bangalore|bengaluru|chennai|hyderabad|mumbai|pune|malaysia|kuala lumpur|singapore|australia|melbourne|sydney|brisbane|perth|london|united kingdom|"
+                    r"united states|california|new york|texas|canada|toronto|dubai|\buae\b|qatar|doha|saudi|philippines|manila|vietnam|pakistan|bangladesh|dhaka|nepal|germany|berlin|"
+                    r"netherlands|amsterdam|sweden|norway|oslo|poland|maldives|japan|tokyo|new zealand|auckland", re.I)
+CLOSED = re.compile(r"(position|role|vacancy|job|applications?) (is |are |has been |have been )?(now )?(closed|filled|expired)|no longer accepting|closed for submissions", re.I)
+DATE_WORDS = r"(\d{4}-\d\d-\d\d|\d{1,2}(?:st|nd|rd|th)? [A-Z][a-z]{2,8},? 20\d\d|[A-Z][a-z]{2,8} \d{1,2}(?:st|nd|rd|th)?,? 20\d\d|\d{1,2}/\d{1,2}/20\d\d)"
+CLOSES = re.compile(r"(?i:clos(?:es|ing)|apply by|apply before|deadline|expires?|valid (?:until|till))[^.\d]{0,25}?" + DATE_WORDS)
+ANY_DATE = re.compile(DATE_WORDS)
+_ROBOTS, _DOM_LOCK = {}, threading.Semaphore(4)
+
+
+def parse_date(t):
+    t = re.sub(r"(?<=\d)(st|nd|rd|th)\b|,", "", t)
+    for f in ("%Y-%m-%d", "%d %b %Y", "%d %B %Y", "%b %d %Y", "%B %d %Y", "%d/%m/%Y"):
+        try:
+            return datetime.strptime(t, f).date()
+        except ValueError:
+            pass
+    return None
+
+
+def crawl_ok(url):
+    """robots.txt check, cached per site."""
+    u = urllib.parse.urlsplit(url)
+    host = f"{u.scheme}://{u.netloc}"
+    if host not in _ROBOTS:
+        rp = urllib.robotparser.RobotFileParser()
+        try:
+            with urllib.request.urlopen(urllib.request.Request(host + "/robots.txt", headers={"User-Agent": CRAWL_AGENT}), timeout=10) as r:
+                txt = r.read(200_000).decode("utf-8", "ignore")
+            rp.parse([] if "<html" in txt[:500].lower() else txt.splitlines())
+        except urllib.error.HTTPError as e:
+            rp.parse(["User-agent: *", "Disallow: /"] if e.code in (401, 403, 429) else [])
+        except Exception:  # noqa: BLE001
+            rp.parse([])
+        _ROBOTS[host] = rp
+    return _ROBOTS[host].can_fetch(CRAWL_AGENT, url)
+
+
+def find_browser():
+    for b in ("google-chrome", "chromium", "chrome", "msedge"):
+        if shutil.which(b):
+            return shutil.which(b)
+    for b in (r"C:\Program Files\Google\Chrome\Application\chrome.exe", r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"):
+        if Path(b).exists():
+            return b
+    return None
+
+
+BROWSER = find_browser()
+
+
+def clean_html(s):
+    s = re.sub(r"<!--.*?-->", " ", s or "", flags=re.S)
+    return re.sub(r"<(script|style|noscript|svg|nav|footer|select|template)\b.*?</\1>", " ", s, flags=re.S | re.I)
+
+
+def crawl(url):
+    """Page HTML. Pages that are empty until JavaScript runs are opened in headless Chrome, when there is one."""
+    if not crawl_ok(url):
+        return ""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": CRAWL_AGENT}), timeout=20) as r:
+            s = r.read(3_000_000).decode("utf-8", "ignore")
+    except Exception:  # noqa: BLE001
+        return ""
+    if BROWSER and len(text_of(clean_html(s))) < 300:
+        with _DOM_LOCK, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            try:
+                out = subprocess.run([BROWSER, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={tmp}", f"--user-agent={CRAWL_AGENT}",
+                                      "--virtual-time-budget=10000", "--dump-dom", url], capture_output=True, timeout=40).stdout.decode("utf-8", "ignore")
+                return out or s
+            except Exception:  # noqa: BLE001
+                return s
+    return s
+
+
+def job_postings(s):
+    """schema.org JobPosting entries embedded in a page."""
+    out = []
+
+    def walk(d):
+        if isinstance(d, list):
+            for x in d:
+                walk(x)
+        elif isinstance(d, dict):
+            if d.get("@type") == "JobPosting":
+                out.append(d)
+            else:
+                for x in d.values():
+                    walk(x)
+    for block in re.findall(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', s or "", re.S):
+        try:
+            walk(json.loads(block))
+        except ValueError:
+            pass
+    return out
+
+
+def page_jobs(url, s):
+    """(title, link or '', text after the title) for each opening listed on a careers page."""
+    s = clean_html(s)
+    hits = []
+    for m in re.finditer(r"<(h[1-6])\b[^>]*>(.*?)</\1>|>([^<>]{5,100})(?=<)", s, re.S | re.I):
+        t = text_of(m.group(2) or m.group(3))
+        # a heading can also hold badges ("New", "Hybrid"), so prefer its first piece of text when that is a full title
+        first = next((x.strip() for x in re.findall(r"[^<>]+(?=<|$)", re.sub(r"<[^>]*>", "<>", m.group(2) or "")) if JOB_NOUN.search(x) and len(x.split()) > 1), "")
+        if first:
+            t = text_of(first)
+        t = re.sub(r"^(title:|vacancy for|we.re hiring:?|\d\d )\s*|\s+(new|open)$", "", t, flags=re.I).strip(" -–|:")
+        if 6 <= len(t) <= 80 and len(t.split()) <= 11 and JOB_NOUN.search(t) and not re.search(r"[.!?…]$|^[a-z]", t) and not BADGE.search(t):
+            hits.append((m.start(), m.end(), t, m.group(1) or ""))
+    for i, (a, b, t, head) in enumerate(hits):
+        if not SW_WORD.search(t) or NOT_SW.search(t):
+            continue
+        if head:  # up to the next heading of the same size or bigger
+            nxt = re.compile(rf"<h[1-{head[1]}]\b", re.I).search(s, b)
+            end = nxt.start() if nxt else len(s)
+        else:
+            end = next((h[0] for h in hits[i + 1:] if h[2] != t), len(s))
+        seg = s[b: min(end, b + 12000)]
+        txt = text_of(re.sub(r"<[^>]*$", "", re.sub(r"^[^<>]*>", "", seg)))
+        if TESTIMONIAL.search(txt[:130]) or re.search(r"hiring wait|save ~", txt[:400], re.I):
+            continue
+        # link: a card or title wrapped in <a>, else the first "apply / view" link after the title
+        before = s[max(0, a - 1500): b]
+        link = ""
+        k = before.rfind("<a ")
+        if k >= 0 and "</a>" not in before[k:].rsplit(t[:12], 1)[0]:
+            link = (re.search(r'href\s*=\s*["\']([^"\']+)', before[k:].split(">")[0]) or [0, ""])[1]
+        if not link:
+            inner = re.search(r'<a\b[^>]*href\s*=\s*["\']([^"\']+)', s[a:b])
+            link = inner.group(1) if inner else ""
+        if not link:
+            for h, lt in re.findall(r'<a\b[^>]*?href\s*=\s*["\']([^"\']+)["\'][^>]*>(.*?)</a>', seg, re.S | re.I):
+                if re.search(r"apply|view|details|more|info", text_of(lt), re.I):
+                    link = h
+                    break
+        try:
+            link = urllib.parse.urljoin(url, html.unescape(link)) if link and not re.match(r"mailto:|tel:|javascript:|#", link, re.I) else ""
+        except ValueError:
+            link = ""
+        slug = re.sub(r"[^a-z]+", "-", t.lower()).strip("-")[:14]
+        here = urllib.parse.urlsplit(url).netloc
+        lu = urllib.parse.urlsplit(link)
+        about_job = slug in link.lower() or (bool(re.search(r"career|vacanc|jobs?\b|position|opening", lu.path, re.I)) and link.rstrip("/") != url.rstrip("/"))
+        if lu.netloc == here and not about_job:  # contact page and similar
+            link = ""
+        # it must look like an opening: apply / job type / place after it, a job page link, or job markup around it
+        if not (OPEN_SIGN.search(txt[:260 if head else 45]) or (link and about_job) or head and (re.search(r"apply now|view (role|details|job)", txt[:2500], re.I) or re.search(r'class="[^"]*(job|vacanc|opening|position-)', s[max(0, a - 300): b], re.I))):
+            continue
+        yield t, link if link.startswith("http") else "", txt[:5000]
+
+
+@safe("Small company websites")
+def src_company_sites():
+    f = DATA / "companies.json"
+    if not f.exists():
+        return
+    comps = [c for c in json.loads(f.read_text(encoding="utf-8"))["companies"] if c["status"] == "ok"]
+    host = lambda u: re.sub(r"^www\.", "", urllib.parse.urlsplit(u).netloc)
+    done = set()
+
+    def one(c):
+        found = {}
+        for page in c["pages"]:
+            path = urllib.parse.urlsplit(page)
+            if NOT_CAREER_URL.search(page) or not CAREER_URL.search(path.netloc.split(".")[0] + path.path):
+                continue
+            if page.rstrip("/") in done:
+                continue
+            done.add(page.rstrip("/"))
+            s = crawl(page)
+            CAREERS.setdefault(c["name"], page)
+            for j in job_postings(s):
+                found.setdefault(norm_title(j.get("title")), (str(j.get("title") or ""), str(j.get("url") or page), text_of(html.unescape(str(j.get("description") or ""))), j, page))
+            sl_page = bool(SL_PLACE.search(text_of(s))) or host(page).endswith(".lk")
+            for t, link, txt in page_jobs(page, s):
+                found.setdefault(norm_title(t), (t, link, txt, None, page))
+            for k, v in list(found.items()):
+                if len(v) == 5:
+                    found[k] = v + (sl_page,)
+        for t, link, txt, ld, page, sl_page in list(found.values())[:40]:
+            if (SENIOR.search(t) and not ENTRY_WORD.search(t)) or NOT_ROLE.search(t) or not SW_WORD.search(t) or NOT_SW.search(t):
+                continue
+            old = re.search(r"/uploads/(20\d\d)/", link)
+            if old and int(old.group(1)) < NOW.year - 1:
+                continue
+            desc = txt
+            card = txt[:260] if ld else CARD_END.split(txt[:260])[0]
+            if link and not ld and host(link) == host(page) and link.split("#")[0].rstrip("/") != page.rstrip("/"):
+                d = crawl(link)
+                lds = job_postings(d)
+                ld = lds[0] if len(lds) == 1 else None
+                dt = text_of(clean_html(d))
+                # only trust the detail page when it is about this job
+                if t.lower()[:15] in dt.lower():
+                    desc = txt[:400] + " " + dt[:6000]
+            elif link and not ld and host(link) != host(page) and re.search(r"forms|linkedin|facebook|wa\.me|whatsapp|google|play\.", link):
+                link = ""
+            ld = ld or {}
+            place = text_of(json.dumps(ld.get("jobLocation") or "", ensure_ascii=False)) + " " + t + " " + card
+            if ABROAD.search(place) and not SL_PLACE.search(place):
+                continue
+            near = txt[:600]
+            ends = [parse_date(x) for x in CLOSES.findall(desc[:6000])] + ([parse_date(str(ld["validThrough"])[:10])] if ld.get("validThrough") else [])
+            if CLOSED.search(near) or any(e and e < NOW.date() for e in ends):
+                continue
+            posted = parse_date(str(ld.get("datePosted") or "")[:10])
+            if not posted:
+                m = ANY_DATE.search(CLOSES.sub("", txt[:160]))
+                posted = parse_date(m.group(1)) if m else None
+            if posted and (posted > NOW.date() or (NOW.date() - posted).days > 365):
+                if posted <= NOW.date():
+                    continue
+                posted = None
+            where = SL_PLACE.search(place)
+            loc = where.group(0).title() if where else ("Sri Lanka" if sl_page else "Location not stated")
+            mode = re.search(r"remote|hybrid", place, re.I)
+            add(t, c["name"], loc, mode.group(0) if mode else "", posted.isoformat() if posted else "", link or page, "Company careers page", desc, check_age=False,
+                # "5+ years" on an intern or junior role was picked up from another role on the page
+                exp="Not stated" if ENTRY_WORD.search(t) and too_senior_exp(analyse(desc)[0]) else None)
+
+    with cf.ThreadPoolExecutor(20) as ex:
+        for e in ex.map(lambda c: _try(one, c), comps):
+            if e:
+                log(f"  careers page skipped: {e}")
+
+
+def _try(fn, c):
+    try:
+        fn(c)
+    except Exception as e:  # noqa: BLE001
+        return f"{c['name']}: {e!r}"
+
+
+CAREERS = {}  # company name -> careers page, shown on the site so every company can be checked by hand
+
+
+def norm_title(t):
+    return re.sub(r"[^a-z+#.]", "", str(t or "").lower())
+
+
 def manual():
     add("Engineering/Tech Graduate Programme (Sept 2027 start)", "LSEG", "Colombo", "", "", "https://www.lseg.com/en/careers/graduate-internship-programmes/graduate-programmes",
         "Company careers page", exp="Fresh grads OK (2026/27 grads)", tech="Cloud, DevOps, QA, Data rotations")
@@ -492,7 +756,8 @@ def build_public(out):
 
 
 def main():
-    sources = [src_vacancyfinder, src_tracker, src_itpro, src_boards, src_himalayas, src_remotive, src_remoteok, src_jobicy, src_web3career]
+    sources = [src_vacancyfinder, src_tracker, src_itpro, src_boards, src_himalayas, src_remotive, src_remoteok, src_jobicy, src_web3career,
+               src_company_sites]
     with cf.ThreadPoolExecutor(len(sources)) as ex:
         list(ex.map(lambda f: f(), sources))
     manual()
@@ -525,7 +790,8 @@ def main():
     rows.sort(key=lambda r: (r["firstSeen"], r["posted"]), reverse=True)
     seen_f.write_text(json.dumps(seen, indent=0), encoding="utf-8")
 
-    out = {"generatedAt": NOW.isoformat(timespec="minutes"), "count": len(rows), "log": LOG, "jobs": rows}
+    out = {"generatedAt": NOW.isoformat(timespec="minutes"), "count": len(rows), "log": LOG, "jobs": rows,
+           "companies": sorted(CAREERS.items(), key=lambda x: x[0].lower())}
     (SITE / "jobs.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     build_public(out)
     new = sum(1 for r in rows if r["firstSeen"] == TODAY)

@@ -6,7 +6,7 @@ on:
   workflow_dispatch: {}       # "Run workflow" button in the Actions tab
   push:
     branches: [main]
-    paths: ["site/index.html", "job_radar.py"]
+    paths: ["site/index.html", "job_radar.py", "find_companies.py", "data/my_companies.txt"]
 
 permissions:
   contents: write
@@ -18,13 +18,18 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Update company list (full search once a week)
+        continue-on-error: true
+        timeout-minutes: 20
+        run: python -I find_companies.py
 
       - name: Run scraper
         run: python -I job_radar.py
