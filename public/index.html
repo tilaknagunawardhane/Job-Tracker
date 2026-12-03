@@ -85,6 +85,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .li p{font-size:.82rem;margin:.4rem 0}
 .lilinks{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:4px}
 .lilinks a{font-size:.8rem;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:3px 10px;text-decoration:none}
+.colist{max-height:320px;overflow:auto}
 .lilinks a:hover{border-color:var(--accent)}
 .pill.new{background:var(--accent);color:var(--bg)}
 .sal{font-weight:600;color:var(--done);font-variant-numeric:tabular-nums}
@@ -99,13 +100,24 @@ footer h2{font-family:var(--f-display);font-size:1rem;color:var(--fg);margin:0 0
 <div class="wrap">
   <header>
     <h1>Entry-level SE &amp; DevOps roles, Sri Lanka</h1>
-    <p>Associate, junior, intern and SE-level openings in Sri Lanka, plus remote roles open to Sri Lanka. The list refreshes itself every 6 hours from company careers pages, itpro.lk, TopJobs, XpressJobs, web3.career, Himalayas, Remotive, Remote OK and Jobicy. Experience requirements are shown where the posting states them.</p>
+    <p>Associate, junior, intern and SE-level openings in Sri Lanka, plus remote roles open to Sri Lanka. The list refreshes itself every 6 hours from company websites (including 200+ small companies), itpro.lk, TopJobs, XpressJobs, web3.career, Himalayas, Remotive, Remote OK and Jobicy. Experience requirements are shown where the posting states them.</p>
     <p class="fresh" id="fresh">Loading the latest roles…</p>
     <div class="stats" id="stats"></div>
     <details class="li">
       <summary>Search LinkedIn too</summary>
       <p>LinkedIn doesn't allow automated collection, so it isn't scraped. These links open LinkedIn searches already filtered to entry level and Sri Lanka:</p>
       <div class="lilinks" id="lilinks"></div>
+    </details>
+    <details class="li">
+      <summary>Search Reddit and Google Maps</summary>
+      <p>Neither allows automated collection, so these links open the search for you. Reddit shows the newest hiring posts first. Google Maps shows software companies near each city.</p>
+      <div class="lilinks" id="rdlinks"></div>
+      <div class="lilinks" id="gmlinks"></div>
+    </details>
+    <details class="li" id="cobox" hidden>
+      <summary id="cosum"></summary>
+      <p>These are the company careers pages checked on every refresh. Some list jobs in pictures or PDFs that can't be read automatically, and some only take CVs by email, so they are worth opening yourself.</p>
+      <div class="lilinks colist" id="colinks"></div>
     </details>
   </header>
 
@@ -164,8 +176,13 @@ function dateOk(r){
 const ago=d=>{const a=age(d);return a===null?"":a<=0?"today":a===1?"yesterday":`${a} days ago`};
 const daysAgo=d=>{const t=new Date(d+"T00:00:00");return isNaN(t)?999:(Date.now()-t)/864e5};
 const isNew=r=>!!r.firstSeen&&(daysAgo(r.firstSeen)<=3||(prevVisit&&r.firstSeen>prevVisit));
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LI=[["Associate Software Engineer","Associate Software Engineer","Sri Lanka",""],["Junior DevOps","Junior DevOps Engineer","Sri Lanka",""],["Intern Software Engineer","Software Engineer Intern","Sri Lanka","1"],["DevOps / Cloud, entry","DevOps OR Cloud Engineer","Sri Lanka",""],["Remote junior developer","Junior Software Engineer","Worldwide",""],["Remote junior DevOps","Junior DevOps","Worldwide",""]];
 document.getElementById("lilinks").innerHTML=LI.map(([l,k,loc,intern])=>{const p=new URLSearchParams({keywords:k,location:loc,f_E:intern?"1":"1,2",f_TPR:"r604800",sortBy:"DD"});if(loc==="Worldwide")p.set("f_WT","2");return `<a href="https://www.linkedin.com/jobs/search/?${p}" target="_blank" rel="noopener">${l}</a>`}).join("");
+const links=(id,rows)=>{document.getElementById(id).innerHTML=rows.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("")};
+const rd=(l,sub,q)=>[l,`https://www.reddit.com/${sub?`r/${sub}/`:""}search/?${new URLSearchParams({q,sort:"new",t:"month",...(sub?{restrict_sr:"1"}:{})})}`];
+links("rdlinks",[rd("r/srilanka: hiring developers","srilanka","hiring (developer OR software OR devops OR intern)"),rd("All Reddit: Sri Lanka software jobs","",'"sri lanka" hiring (software OR developer OR devops)'),rd("r/forhire: junior developer","forhire","hiring junior developer remote"),rd("r/forhire: DevOps","forhire","hiring devops remote"),rd("r/remotejs: hiring","remotejs","hiring"),rd("r/devopsjobs: junior","devopsjobs","junior OR entry")]);
+links("gmlinks",["Colombo","Malabe","Nugegoda","Kandy","Galle","Jaffna","Kurunegala","Negombo"].map(c=>[`Maps: ${c}`,`https://www.google.com/maps/search/${encodeURIComponent(`software company in ${c}, Sri Lanka`)}`]));
 document.querySelectorAll(".grp").forEach(g=>{const k=g.dataset.key;F[k].forEach(([v,l])=>{const b=document.createElement("button");b.className="chip";b.textContent=l;b.dataset.v=v;b.type="button";b.addEventListener("click",()=>{state[k]=v;justOpened.clear();sync();render()});g.appendChild(b)})});
 function sync(){document.querySelectorAll(".grp").forEach(g=>g.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(state[g.dataset.key]===b.dataset.v))));document.getElementById("range").hidden=state.date!=="custom";document.getElementById("hideViewedBox").hidden=state.status!=="all"&&state.status!=="hide"}
 const hv=document.getElementById("hideViewed");hv.checked=hideViewed;
@@ -174,7 +191,6 @@ const from=document.getElementById("from"),to=document.getElementById("to");
 [from,to].forEach(i=>i.addEventListener("change",()=>{state.from=from.value;state.to=to.value;from.max=to.value;to.min=from.value;render()}));
 document.getElementById("clearDates").addEventListener("click",()=>{from.value=to.value=from.max=to.min=state.from=state.to="";render()});
 document.getElementById("q").addEventListener("input",e=>{state.q=e.target.value.trim().toLowerCase();render()});
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=d=>{const t=new Date(d+"T00:00:00");return isNaN(t)?d:t.toLocaleDateString("en-GB",{day:"numeric",month:"short"})};
 function stats(){
   const n=(f)=>DATA.filter(f).length;
@@ -205,7 +221,7 @@ function render(){
   const L=document.getElementById("list");
   if(!rows.length){L.innerHTML=`<div class="empty">No roles match these filters. Clear the search or pick "All".</div>`;return}
   L.innerHTML=rows.map(r=>{
-    if(!/^https:\/\//.test(r.url))r.url="#";
+    if(!/^https?:\/\//.test(r.url))r.url="#";
     const m=marks[r.id]||"";
     const v=!!viewed[r.id];
     const tcls=r.track==="Software Eng"?"":r.track.startsWith("DevOps")?"dev":"infra";
@@ -240,6 +256,8 @@ fetch("jobs.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status
   const hrs=Math.round((Date.now()-g)/36e5);
   fr.innerHTML=`Last refreshed <b>${isNaN(g)?"unknown":g.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</b>${isNaN(g)?"":` (${hrs<1?"under an hour":hrs+" h"} ago)`} · ${DATA.filter(isNew).length} new roles`;
   document.getElementById("health").textContent=(d.log||[]).join("\n");
+  const co=(d.companies||[]).filter(c=>/^https?:\/\//.test(c[1]));
+  if(co.length){document.getElementById("cobox").hidden=false;document.getElementById("cosum").textContent=`Browse ${co.length} company careers pages`;links("colinks",co)}
   store.set("lastVisit",new Date().toISOString().slice(0,10));
   stats();render();
 }).catch(()=>{document.getElementById("fresh").textContent="Couldn't load the job list. Reload the page to try again.";document.getElementById("list").innerHTML=""});
