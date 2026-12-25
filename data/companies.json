@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-18T05:26+00:00",
+ "generatedAt": "2026-12-25T06:02+00:00",
  "companies": [
   {
    "name": "10QBIT",
@@ -100,6 +100,16 @@
    "source": "VacancyFinder list",
    "pages": [
     "http://affno.com/careers/"
+   ],
+   "ats": null,
+   "status": "ok"
+  },
+  {
+   "name": "Asian Group of Companies Pvt Ltd",
+   "site": "https://agc.lk/",
+   "source": "itpro.lk directory",
+   "pages": [
+    "https://agc.lk/pages/careers"
    ],
    "ats": null,
    "status": "ok"
@@ -267,7 +277,11 @@
    "name": "Asia Securities",
    "site": "https://asiasecurities.lk",
    "source": "itpro.lk directory",
-   "status": "site did not load"
+   "pages": [
+    "https://www.asiasecurities.lk/work-with-us"
+   ],
+   "ats": null,
+   "status": "ok"
   },
   {
    "name": "Asipiya Soft Solution",
@@ -567,12 +581,7 @@
    "name": "Cargills Bank PLC",
    "site": "https://www.cargillsbank.com",
    "source": "itpro.lk directory",
-   "pages": [
-    "https://www.cargillsbank.com/careers/",
-    "https://www.cargillsbank.com/careers/vacancies/"
-   ],
-   "ats": null,
-   "status": "ok"
+   "status": "blocked by robots.txt"
   },
   {
    "name": "Ceylon Business Appliances (Pvt) Ltd",
@@ -595,12 +604,20 @@
    "status": "ok"
   },
   {
-   "name": "Celestial BI",
-   "site": "https://celestial.business",
+   "name": "Cybernetics IT Consulting PVT LTD",
+   "site": "https://www.cbnit.lk",
    "source": "itpro.lk directory",
-   "pages": [],
+   "status": "blocked by robots.txt"
+  },
+  {
+   "name": "Ceylon Dazzling Dev Holding",
+   "site": "https://cdazzdev.com",
+   "source": "itpro.lk directory",
+   "pages": [
+    "https://cdazzdev.com/careers"
+   ],
    "ats": null,
-   "status": "no careers page found"
+   "status": "ok"
   },
   {
    "name": "Ceydigital",
@@ -630,15 +647,12 @@
    "name": "Ceylon X Corporation (Pvt) Ltd",
    "site": "https://ceylonx.co",
    "source": "itpro.lk directory",
-   "pages": [],
+   "pages": [
+    "https://ceylonx.co/careers",
+    "https://ceylonx.co/career"
+   ],
    "ats": null,
-   "status": "no careers page found"
-  },
-  {
-   "name": "Ceymplon (Pvt) Ltd",
-   "site": "https://ceymplon.lk",
-   "source": "itpro.lk directory",
-   "status": "site did not load"
+   "status": "ok"
   },
   {
    "name": "Chakray Consulting",
@@ -661,6 +675,17 @@
    "status": "ok"
   },
   {
+   "name": "Change8 Ltd",
+   "site": "https://change8.co.uk/",
+   "source": "itpro.lk directory",
+   "pages": [
+    "https://change8.co.uk/about/careers/",
+    "https://change8.co.uk/careers/account-executive/"
+   ],
+   "ats": null,
+   "status": "ok"
+  },
+  {
    "name": "Commercial Lanka Solution",
    "site": "https://www.clsidea.com",
    "source": "itpro.lk directory",
@@ -674,7 +699,9 @@
    "name": "CMECK Software Solutions (Pvt) Ltd",
    "site": "https://cmeck.com",
    "source": "itpro.lk directory",
-   "status": "site did not load"
+   "pages": [],
+   "ats": null,
+   "status": "no careers page found"
   },
   {
    "name": "Code Plus Technology",
@@ -757,8 +784,8 @@
    "status": "site did not load"
   },
   {
-   "name": "CreativeX Technology Pvt Ltd",
-   "site": "https://creativexlab.online",
+   "name": "Creativex Technology Pvt Ltd",
+   "site": "https://www.creativextechnology.com/",
    "source": "itpro.lk directory",
    "pages": [
     "https://www.creativextechnology.com/careers"
@@ -781,6 +808,14 @@
    "name": "Cryptoworth",
    "site": "https://www.cryptoworth.com",
    "source": "VacancyFinder list",
+   "pages": [],
+   "ats": null,
+   "status": "no careers page found"
+  },
+  {
+   "name": "Csquare Technologies",
+   "site": "https://www.csquare.cloud/",
+   "source": "itpro.lk directory",
    "pages": [],
    "ats": null,
    "status": "no careers page found"
@@ -866,16 +901,6 @@
    "status": "ok"
   },
   {
-   "name": "Detech",
-   "site": "https://detech.live",
-   "source": "itpro.lk directory",
-   "pages": [
-    "https://detech.live/careers"
-   ],
-   "ats": null,
-   "status": "ok"
-  },
-  {
    "name": "DevCity (Pvt) Ltd",
    "site": "https://www.devcity.us",
    "source": "itpro.lk directory",
@@ -892,17 +917,6 @@
    "pages": [],
    "ats": null,
    "status": "no careers page found"
-  },
-  {
-   "name": "D HELP HUB Private Limited",
-   "site": "https://www.dhelphub.com/",
-   "source": "itpro.lk directory",
-   "pages": [
-    "https://www.dhelphub.com/recruitment/cv/",
-    "https://www.dhelphub.com/enterprise-workforce-management-system-with-job-allocation-data-analytics/"
-   ],
-   "ats": null,
-   "status": "ok"
   },
   {
    "name": "DHM Global Services (Pvt) Ltd",
@@ -948,12 +962,10 @@
    "status": "site did not load"
   },
   {
-   "name": "Digital Health Private Limited",
-   "site": "https://www.doc.lk",
+   "name": "Distinction Construction",
+   "site": "https://distinction.lk/",
    "source": "itpro.lk directory",
-   "pages": [],
-   "ats": null,
-   "status": "no careers page found"
+   "status": "site did not load"
   },
   {
    "name": "Docupath",
@@ -964,6 +976,14 @@
    ],
    "ats": null,
    "status": "ok"
+  },
+  {
+   "name": "DreamSpace Academy",
+   "site": "https://dreamspace.academy/",
+   "source": "itpro.lk directory",
+   "pages": [],
+   "ats": null,
+   "status": "no careers page found"
   },
   {
    "name": "DreamX Tech",
@@ -1010,17 +1030,6 @@
    "status": "ok"
   },
   {
-   "name": "EchonLabs",
-   "site": "https://www.echonlabs.com",
-   "source": "itpro.lk directory",
-   "pages": [
-    "https://www.echonlabs.com/careers",
-    "https://www.echonlabs.com/career"
-   ],
-   "ats": null,
-   "status": "ok"
-  },
-  {
    "name": "EFutures",
    "site": "https://www.efutures.com",
    "source": "VacancyFinder list",
@@ -1035,12 +1044,6 @@
    ],
    "ats": null,
    "status": "ok"
-  },
-  {
-   "name": "Ceylon Green Bees Holdings",
-   "site": "https://egreenbees.com/",
-   "source": "itpro.lk directory",
-   "status": "site did not load"
   },
   {
    "name": "Eimsky Business Solutions Pvt Ltd",
@@ -1131,7 +1134,7 @@
    "site": "https://www.enonte.com",
    "source": "itpro.lk directory",
    "pages": [
-    "https://www.enonte.com/careers/"
+    "https://www.enonte.com/careers"
    ],
    "ats": null,
    "status": "ok"
@@ -1207,12 +1210,7 @@
    "name": "EverestX Technologies",
    "site": "https://www.everestsx.com",
    "source": "itpro.lk directory",
-   "pages": [
-    "https://www.everestsx.com/careers",
-    "https://www.everestsx.com/career"
-   ],
-   "ats": null,
-   "status": "ok"
+   "status": "blocked by robots.txt"
   },
   {
    "name": "Evoke Labs",
@@ -1371,20 +1369,15 @@
    "status": "no careers page found"
   },
   {
-   "name": "Futurix Technologies",
-   "site": "https://futurixtechnologies.it.com",
+   "name": "Future Tech Services Pvt Limited",
+   "site": "https://futuretechsl.com/",
    "source": "itpro.lk directory",
-   "pages": [],
+   "pages": [
+    "https://futuretechsl.com/careers.php",
+    "https://futuretechsl.com/career-apply.php?role=Software+Engineer+%E2%80%93+.NET"
+   ],
    "ats": null,
-   "status": "no careers page found"
-  },
-  {
-   "name": "Garlic Collective",
-   "site": "https://www.garliccollective.com",
-   "source": "itpro.lk directory",
-   "pages": [],
-   "ats": null,
-   "status": "no careers page found"
+   "status": "ok"
   },
   {
    "name": "GenO3",
@@ -1495,6 +1488,16 @@
    "site": "https://www.gtnexus.com/",
    "source": "OpenStreetMap",
    "status": "site did not load"
+  },
+  {
+   "name": "GTN Tech",
+   "site": "https://gtngroup.com/",
+   "source": "itpro.lk directory",
+   "pages": [
+    "https://gtngroup.com/americas/about-us/careers/"
+   ],
+   "ats": null,
+   "status": "ok"
   },
   {
    "name": "H2Compute",
@@ -1846,6 +1849,14 @@
    "status": "no careers page found"
   },
   {
+   "name": "Interfliqx Technology",
+   "site": "https://interfliqx.com/",
+   "source": "itpro.lk directory",
+   "pages": [],
+   "ats": null,
+   "status": "no careers page found"
+  },
+  {
    "name": "Intervest Software Technologies",
    "site": "https://www.intervest.lk",
    "source": "VacancyFinder list",
@@ -2021,23 +2032,19 @@
    "name": "Kosmo Group of Companies",
    "site": "https://kosmofeed.com",
    "source": "itpro.lk directory",
-   "pages": [
-    "https://kosmofeed.com/careers/"
-   ],
-   "ats": null,
-   "status": "ok"
+   "status": "site did not load"
   },
   {
-   "name": "KS Solutions (Pvt) Ltd",
-   "site": "https://kssolution.lk",
+   "name": "Kreethya",
+   "site": "https://kreethya.com/",
    "source": "itpro.lk directory",
    "pages": [],
    "ats": null,
    "status": "no careers page found"
   },
   {
-   "name": "KyranzIT Pvt Ltd",
-   "site": "https://kyranzit.com/",
+   "name": "KS Solutions (Pvt) Ltd",
+   "site": "https://kssolution.lk",
    "source": "itpro.lk directory",
    "pages": [],
    "ats": null,
@@ -2068,14 +2075,6 @@
    ],
    "ats": null,
    "status": "ok"
-  },
-  {
-   "name": "Leaf D",
-   "site": "https://leafd.lk",
-   "source": "itpro.lk directory",
-   "pages": [],
-   "ats": null,
-   "status": "no careers page found"
   },
   {
    "name": "Lanka Education And Research Network",
@@ -2183,6 +2182,17 @@
    "status": "no careers page found"
   },
   {
+   "name": "MACS Technologies",
+   "site": "https://www.macstechnologies.com",
+   "source": "itpro.lk directory",
+   "pages": [
+    "https://www.macstechnologies.com/careers",
+    "https://www.macstechnologies.com/career"
+   ],
+   "ats": null,
+   "status": "ok"
+  },
+  {
    "name": "Maga Engineering (Private) Limited",
    "site": "https://www.maga.lk/",
    "source": "itpro.lk directory",
@@ -2217,12 +2227,7 @@
    "name": "MBSL Insurance Co Ltd",
    "site": "https://www.mbslinsurance.lk/",
    "source": "itpro.lk directory",
-   "pages": [
-    "https://www.mbslinsurance.lk/careers",
-    "https://www.mbslinsurance.lk/mahiyanganaya-branch-opening"
-   ],
-   "ats": null,
-   "status": "ok"
+   "status": "site did not load"
   },
   {
    "name": "MedCube",
@@ -2277,7 +2282,7 @@
    "source": "VacancyFinder list",
    "pages": [
     "https://www.metacareers.com/?utm_source=meta.com&utm_medium=redirect",
-    "https://www.metacareers.com/jobsearch/"
+    "https://www.metacareers.com/jobsearch/?teams[0]=Artificial%20Intelligence"
    ],
    "ats": null,
    "status": "ok"
@@ -2326,20 +2331,23 @@
    "status": "site did not load"
   },
   {
-   "name": "Minds Alpha",
-   "site": "https://www.mindsalpha.com/",
-   "source": "itpro.lk directory",
-   "pages": [],
-   "ats": null,
-   "status": "no careers page found"
-  },
-  {
    "name": "Ministry of Crab",
    "site": "https://www.ministryofcrab.com",
    "source": "itpro.lk directory",
    "pages": [],
    "ats": null,
    "status": "no careers page found"
+  },
+  {
+   "name": "MISL Holdings",
+   "site": "https://www.mislholdings.com/",
+   "source": "itpro.lk directory",
+   "pages": [
+    "https://www.mislholdings.com/careers/",
+    "https://www.mislholdings.com/vacancies/"
+   ],
+   "ats": null,
+   "status": "ok"
   },
   {
    "name": "Mitra Innovations",
@@ -2362,9 +2370,7 @@
    "name": "MO Marketplace",
    "site": "https://mo.lk",
    "source": "itpro.lk directory",
-   "pages": [],
-   "ats": null,
-   "status": "no careers page found"
+   "status": "site did not load"
   },
   {
    "name": "Mobitel",
@@ -2417,11 +2423,18 @@
    "site": "http://www.mspcnetworks.com/",
    "source": "itpro.lk directory",
    "pages": [
-    "http://www.mspcnetworks.com/careers",
-    "http://www.mspcnetworks.com/career"
+    "http://www.mspcnetworks.com/index.html"
    ],
    "ats": null,
    "status": "ok"
+  },
+  {
+   "name": "Mudcrafts Pvt Ltd.",
+   "site": "https://mudcrafts.com",
+   "source": "itpro.lk directory",
+   "pages": [],
+   "ats": null,
+   "status": "no careers page found"
   },
   {
    "name": "Muve Mobility",
@@ -2484,7 +2497,12 @@
    "name": "Neirah Tech Solution",
    "site": "https://neirahtech.com",
    "source": "itpro.lk directory",
-   "status": "site did not load"
+   "pages": [
+    "https://neirahtech.com/careers",
+    "https://neirahtech.com/career"
+   ],
+   "ats": null,
+   "status": "ok"
   },
   {
    "name": "Neo Solution",
@@ -2505,24 +2523,6 @@
    "status": "no careers page found"
   },
   {
-   "name": "Netsys Solutions Private Limited",
-   "site": "https://netsys.lk",
-   "source": "itpro.lk directory",
-   "pages": [],
-   "ats": null,
-   "status": "no careers page found"
-  },
-  {
-   "name": "NEWNOP",
-   "site": "https://www.newnop.com",
-   "source": "itpro.lk directory",
-   "pages": [
-    "https://www.newnop.com/careers"
-   ],
-   "ats": null,
-   "status": "ok"
-  },
-  {
    "name": "Nexsys Pvt Ltd",
    "site": "https://www.nexsys.lk/",
    "source": "itpro.lk directory",
@@ -2535,6 +2535,14 @@
    "site": "https://nextgcodex.com",
    "source": "itpro.lk directory",
    "status": "site did not load"
+  },
+  {
+   "name": "Lanka Tech",
+   "site": "https://nexuskiosk.com/",
+   "source": "itpro.lk directory",
+   "pages": [],
+   "ats": null,
+   "status": "no careers page found"
   },
   {
    "name": "Nexcom Computer System",
@@ -2564,6 +2572,12 @@
    "name": "Northwood Consulting",
    "site": "https://www.northwood.lk",
    "source": "VacancyFinder list",
+   "status": "site did not load"
+  },
+  {
+   "name": "NovoNex Software Solutions",
+   "site": "https://www.novonexsoft.com/",
+   "source": "itpro.lk directory",
    "status": "site did not load"
   },
   {
@@ -2667,7 +2681,11 @@
    "name": "Onsys Technologies",
    "site": "https://www.onsys.com.au",
    "source": "itpro.lk directory",
-   "status": "site did not load"
+   "pages": [
+    "https://www.onsys.com.au/careers"
+   ],
+   "ats": null,
+   "status": "ok"
   },
   {
    "name": "Optimize Solutions",
@@ -2709,6 +2727,14 @@
    ],
    "ats": null,
    "status": "ok"
+  },
+  {
+   "name": "Pandyt",
+   "site": "https://www.pandyt.com",
+   "source": "itpro.lk directory",
+   "pages": [],
+   "ats": null,
+   "status": "no careers page found"
   },
   {
    "name": "PartnerUp",
@@ -2874,18 +2900,18 @@
    "status": "ok"
   },
   {
-   "name": "Process361 (Pvt) Ltd",
-   "site": "https://process361.com",
-   "source": "itpro.lk directory",
-   "status": "blocked by robots.txt"
-  },
-  {
-   "name": "Procons Infotech (Pvt) Ltd",
-   "site": "https://proconsinfotech.com",
+   "name": "PrimeWave Lab (Pvt) Ltd",
+   "site": "https://primewavelab.com",
    "source": "itpro.lk directory",
    "pages": [],
    "ats": null,
    "status": "no careers page found"
+  },
+  {
+   "name": "Process361 (Pvt) Ltd",
+   "site": "https://process361.com",
+   "source": "itpro.lk directory",
+   "status": "blocked by robots.txt"
   },
   {
    "name": "Project Cubit",
@@ -2904,16 +2930,6 @@
    "source": "itpro.lk directory",
    "pages": [
     "https://prologics.lk/careers"
-   ],
-   "ats": null,
-   "status": "ok"
-  },
-  {
-   "name": "PulseID",
-   "site": "https://www.pulseid.com/",
-   "source": "itpro.lk directory",
-   "pages": [
-    "https://www.pulseid.com/careers/"
    ],
    "ats": null,
    "status": "ok"
@@ -3004,6 +3020,25 @@
    "status": "ok"
   },
   {
+   "name": "RealAIzation",
+   "site": "https://www.realaization.com/",
+   "source": "itpro.lk directory",
+   "pages": [
+    "https://www.realaization.com/careers",
+    "https://www.realaization.com/careers/senior-ai-data-engineer-aws-lakehouse-agentic-ai"
+   ],
+   "ats": null,
+   "status": "ok"
+  },
+  {
+   "name": "RedChilli Digital Solutions (Pvt) Ltd",
+   "site": "https://redchilli.lk/",
+   "source": "itpro.lk directory",
+   "pages": [],
+   "ats": null,
+   "status": "no careers page found"
+  },
+  {
    "name": "Reqzo",
    "site": "https://www.reqzo.com",
    "source": "itpro.lk directory",
@@ -3062,6 +3097,12 @@
    "pages": [],
    "ats": null,
    "status": "no careers page found"
+  },
+  {
+   "name": "Samuel Gnanam IT Centre",
+   "site": "https://www.samuelgnanam.com/",
+   "source": "itpro.lk directory",
+   "status": "site did not load"
   },
   {
    "name": "Sanmark Solutions",
@@ -3127,12 +3168,7 @@
    "name": "SCU (Pvt) Ltd",
    "site": "https://scu.lk",
    "source": "itpro.lk directory",
-   "pages": [
-    "https://scu.lk/career-guidance-unit/",
-    "https://scu.lk/careers/"
-   ],
-   "ats": null,
-   "status": "ok"
+   "status": "site did not load"
   },
   {
    "name": "Scybers",
@@ -3222,6 +3258,16 @@
    "status": "no careers page found"
   },
   {
+   "name": "Sri Lanka Insurance Corporation Life Limited",
+   "site": "https://www.sliclife.com/",
+   "source": "itpro.lk directory",
+   "pages": [
+    "https://www.sliclife.com/en/careers/all"
+   ],
+   "ats": null,
+   "status": "ok"
+  },
+  {
    "name": "Sri Lanka Institute of Information Technology (SLIIT)",
    "site": "https://sliit.lk",
    "source": "itpro.lk directory",
@@ -3239,7 +3285,11 @@
    "name": "SLT Digital Services",
    "site": "https://sltds.lk/",
    "source": "itpro.lk directory",
-   "status": "site did not load"
+   "pages": [
+    "https://sltds.lk/careers.php"
+   ],
+   "ats": null,
+   "status": "ok"
   },
   {
    "name": "SmartSaaS Ltd",
@@ -3281,12 +3331,11 @@
    "status": "ok"
   },
   {
-   "name": "SoftedgeLab",
-   "site": "https://www.softedgelab.com",
+   "name": "Softlogic Information Technologies (Pvt) Ltd",
+   "site": "https://www.softlogic.lk/",
    "source": "itpro.lk directory",
    "pages": [
-    "https://www.softedgelab.com/careers",
-    "https://www.softedgelab.com/career"
+    "https://www.softlogic.lk/careers"
    ],
    "ats": null,
    "status": "ok"
@@ -3377,21 +3426,21 @@
    "status": "ok"
   },
   {
-   "name": "Studyingermany.lk",
-   "site": "https://studyingermany.lk/",
+   "name": "Stretchline (Pvt) Ltd",
+   "site": "https://stretchline.com/",
    "source": "itpro.lk directory",
    "pages": [
-    "https://studyingermany.lk/careers/"
+    "https://stretchline.com/job/"
    ],
    "ats": null,
    "status": "ok"
   },
   {
-   "name": "Sumathi Information Technologies (Pvt) Ltd",
-   "site": "https://www.sumathiit.com/",
+   "name": "Studyingermany.lk",
+   "site": "https://studyingermany.lk/",
    "source": "itpro.lk directory",
    "pages": [
-    "https://sumathiit.com/careers"
+    "https://studyingermany.lk/careers/"
    ],
    "ats": null,
    "status": "ok"
@@ -3504,6 +3553,16 @@
    "status": "no careers page found"
   },
   {
+   "name": "Amana Takaful PLC",
+   "site": "https://www.takaful.lk",
+   "source": "itpro.lk directory",
+   "pages": [
+    "https://www.takaful.lk/careers"
+   ],
+   "ats": null,
+   "status": "ok"
+  },
+  {
    "name": "Talvin",
    "site": "https://www.talvin.ai",
    "source": "itpro.lk directory",
@@ -3550,11 +3609,11 @@
    "status": "no careers page found"
   },
   {
-   "name": "Techno Ltd",
-   "site": "https://www.techno.holdings/",
+   "name": "TechNeura Labs (Pvt) Ltd",
+   "site": "https://techneura.ai/",
    "source": "itpro.lk directory",
    "pages": [
-    "https://www.techno.holdings/careers"
+    "https://techneura.ai/careers/"
    ],
    "ats": null,
    "status": "ok"
@@ -3564,7 +3623,7 @@
    "site": "https://techseed.lk",
    "source": "itpro.lk directory",
    "pages": [
-    "https://techseed.lk/career/career"
+    "https://techseed.lk/careers"
    ],
    "ats": null,
    "status": "ok"
@@ -3574,17 +3633,6 @@
    "site": "https://techtron-integrated-solutions-pvt-ltd.business.site",
    "source": "itpro.lk directory",
    "status": "site did not load"
-  },
-  {
-   "name": "Tensor Solutions Private Limited",
-   "site": "https://tensorsolutions.xyz",
-   "source": "itpro.lk directory",
-   "pages": [
-    "https://tensorsolutions.xyz/careers",
-    "https://tensorsolutions.xyz/career"
-   ],
-   "ats": null,
-   "status": "ok"
   },
   {
    "name": "10x Creative (Pvt) Ltd",
@@ -3650,26 +3698,30 @@
    "name": "TIQRI",
    "site": "https://www.tiqri.com",
    "source": "VacancyFinder list",
-   "pages": [],
+   "pages": [
+    "https://www.tiqri.com/careers/"
+   ],
    "ats": null,
-   "status": "no careers page found"
+   "status": "ok"
   },
   {
    "name": "Toyota Lanka",
    "site": "https://www.toyota.lk",
    "source": "VacancyFinder list",
-   "status": "site did not load"
+   "pages": [
+    "https://www.toyota.lk/careers/",
+    "https://www.toyota.lk/careers/job-openings/"
+   ],
+   "ats": null,
+   "status": "ok"
   },
   {
    "name": "Travel AI (PVT) Ltd",
    "site": "https://travelai.lk",
    "source": "itpro.lk directory",
-   "pages": [
-    "https://travelai.lk/careers",
-    "https://travelai.lk/career"
-   ],
+   "pages": [],
    "ats": null,
-   "status": "ok"
+   "status": "no careers page found"
   },
   {
    "name": "Treinetic",
@@ -3824,6 +3876,16 @@
    "status": "ok"
   },
   {
+   "name": "Via Codos Private Limited",
+   "site": "https://viacodos.com",
+   "source": "itpro.lk directory",
+   "pages": [
+    "https://www.viacodos.com/company/careers"
+   ],
+   "ats": null,
+   "status": "ok"
+  },
+  {
    "name": "Virtusa",
    "site": "https://www.virtusa.com",
    "source": "VacancyFinder list",
@@ -3861,6 +3923,16 @@
    "status": "ok"
   },
   {
+   "name": "VoxxSys International (PVT) Ltd",
+   "site": "https://voxxsys.com",
+   "source": "itpro.lk directory",
+   "pages": [
+    "https://voxxsys.com/careers"
+   ],
+   "ats": null,
+   "status": "ok"
+  },
+  {
    "name": "VPNexues Private Limited",
    "site": "https://vpnexues.com/",
    "source": "itpro.lk directory",
@@ -3883,7 +3955,11 @@
    "name": "Waterlily Labs",
    "site": "https://waterlilylabs.com",
    "source": "itpro.lk directory",
-   "status": "site did not load"
+   "pages": [
+    "https://waterlilylabs.com/Careers"
+   ],
+   "ats": null,
+   "status": "ok"
   },
   {
    "name": "Wavenet",
@@ -4033,6 +4109,17 @@
    "status": "blocked by robots.txt"
   },
   {
+   "name": "Yakunex Technologies (Pvt) Ltd",
+   "site": "https://www.yakunextechnologies.com/",
+   "source": "itpro.lk directory",
+   "pages": [
+    "https://www.yakunextechnologies.com/insights",
+    "https://www.yakunextechnologies.com/insights/internship-hiring-2026-12-15-4"
+   ],
+   "ats": null,
+   "status": "ok"
+  },
+  {
    "name": "Yarl IT hub",
    "site": "https://www.yarlithub.org/",
    "source": "OpenStreetMap",
@@ -4053,6 +4140,24 @@
    ],
    "ats": null,
    "status": "ok"
+  },
+  {
+   "name": "Zeawis Ltd",
+   "site": "https://zeawis.com",
+   "source": "itpro.lk directory",
+   "pages": [
+    "https://zeawis.com/careers/"
+   ],
+   "ats": null,
+   "status": "ok"
+  },
+  {
+   "name": "ZecureRight Pty Ltd",
+   "site": "https://zecureright.com.au/",
+   "source": "itpro.lk directory",
+   "pages": [],
+   "ats": null,
+   "status": "no careers page found"
   },
   {
    "name": "Zegates",
